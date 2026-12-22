@@ -1,7 +1,7 @@
-from rest_framework import viewsets
+from rest_framework import viewsets , generics
 from .models import Author,Book,Category,Member,Loan
-from .serializers import BookSerializer,AuthorSerializer,CategorySerializer,MemberSerializer,LoanSerializer
-from rest_framework.permissions import IsAuthenticated
+from .serializers import BookSerializer,AuthorSerializer,CategorySerializer,MemberSerializer,LoanSerializer,MemberRegistrationSerializer
+from rest_framework.permissions import IsAuthenticated , AllowAny
 from .permissions import IsAdminOrReadOnly
 from rest_framework.filters import OrderingFilter,SearchFilter
 from django_filters.rest_framework import DjangoFilterBackend
@@ -58,11 +58,11 @@ class MemberViewSet(viewsets.ModelViewSet):
 
     filter_backends = [DjangoFilterBackend , SearchFilter, OrderingFilter] 
 
-    filterset_fields = ['username','phone']
+    filterset_fields = ['user__username','phone']
     
-    search_fields = ['name','phone']
+    search_fields = ['user__username','phone']
     
-    ordering_fields = ['name','phone']
+    ordering_fields = ['user__username','phone']
 
 
 
@@ -91,4 +91,10 @@ class LoanViewSet(viewsets.ModelViewSet):
         if user.is_staff: 
             return Loan.objects.all()
         return Loan.objects.filter(member__user= user)
+
+class MemberRegistrationViewSet(generics.CreateAPIView):
+
+    serializer_class =MemberRegistrationSerializer
+
+    permission_classes = [AllowAny]
 

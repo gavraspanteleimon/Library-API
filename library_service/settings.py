@@ -145,3 +145,48 @@ SPECTACULAR_SETTINGS = {
     'persistAuthorization': True,  # keep the token after a page refresh
 },
 }
+# ------------------------------- Logging -------------------------------
+# Writes log lines to the terminal AND to logs/app.log
+
+LOGS_DIR = BASE_DIR / 'logs' #the logs folder inside the project
+LOGS_DIR.mkdir(exist_ok=True) # create the folder if id does not exist( ignore if it does exist)
+
+LOGGING = {
+    'version' :1 ,# format version of this dict ; always 1
+    'disable_existing_loggers': False , #keep django's own loggers working
+
+    'formatters' : { #HOW a log line looks
+        'simple' : { #a formatter we name simple
+            'format': '[{asctime}] {levelname} {name} : {message}', #[time] LEVEL who : message
+            'style': '{', #placeholders user {}  {like f-strings}
+        },
+    },
+
+    'handlers': { #WHERE a log line goes ("deliver adresses")
+        'console': { #handler 1 , name 'console}
+            'class': 'logging.StreamHandler', #print to the terminal (the runserver window)
+            'formatter': 'simple', #use the "simple look"
+        },
+        'file': { #handler 2, named file
+            'class':'logging.FileHandler', # write into a file
+            'filename': LOGS_DIR / 'app.log', #the file : logs/app/log(in .gitignore)
+            'formatter': 'simple', #use the simple look
+            'encoding': 'utf-8', #so greek text is saved correctly
+        },
+    },
+    'loggers': { #who writes and from which level up (debug <info < warning < error < critical)}
+        'library' : { # our app; also covers "library.views,"library.models"}
+            'handlers' : ['console','file'], #send its lines to both the terminal and the file
+            'level' : 'INFO' ,#keep info and above , ignore debug   
+            },
+        'django.request' : { #django own logger for request errors}
+            'handlers': ['console','file'],  #also to the terminal and the file 
+            'level': 'ERROR', # only errors (e.g. 500)
+            },
+        },
+    }
+
+        
+
+
+

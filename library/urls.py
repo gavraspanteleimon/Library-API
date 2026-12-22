@@ -1,5 +1,5 @@
 from rest_framework.routers import DefaultRouter
-from .views import AuthorViewSet,BookViewSet,CategoryViewSet,MemberViewSet,LoanViewSet
+from .views import AuthorViewSet,BookViewSet,CategoryViewSet,MemberViewSet,LoanViewSet,MemberRegistrationViewSet
 from rest_framework_simplejwt.views import TokenObtainPairView,TokenRefreshView
 from django.urls import path
 
@@ -12,6 +12,7 @@ router.register(r'loan',LoanViewSet)
 
 urlpatterns = [
     path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path ( 'toekn/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('register/',MemberRegistrationViewSet.as_view(), name='member-register'),
     
 ] +router.urls

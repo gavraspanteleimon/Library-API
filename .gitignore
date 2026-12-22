@@ -10,3 +10,5 @@ _pycache__/
 db.sqlite3
 
 .vscode/
+
+logs/
