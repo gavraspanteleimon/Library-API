@@ -9,6 +9,20 @@ services :
     - "5435:5432"
     volumes : 
       - postgres_data:/var/lib/postgresql/data
+    
+  web:  # our django box
+    build: . # cook it from the dockerfile in this folder
+    container_name  : library_web
+    restart : unless-stopped 
+    env_file :
+     - .env # same secrets as before
+    environment: #these win over the .env values
+      DB_HOST : db #the name of the doorbell
+      DB_PORT : 5432  #the inside door of the database
+    ports: 
+      - "8000:8000" # our pc : the box
+    depends_on:
+    - db # start the databes first
 
 volumes:
   postgres_data:  
