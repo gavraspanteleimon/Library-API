@@ -1,100 +1,84 @@
-from rest_framework import viewsets , generics
-from .models import Author,Book,Category,Member,Loan
-from .serializers import BookSerializer,AuthorSerializer,CategorySerializer,MemberSerializer,LoanSerializer,MemberRegistrationSerializer
-from rest_framework.permissions import IsAuthenticated , AllowAny
-from .permissions import IsAdminOrReadOnly
-from rest_framework.filters import OrderingFilter,SearchFilter
-from django_filters.rest_framework import DjangoFilterBackend
+from django_filters.rest_framework import DjangoFilterBackend  # Exact filters, like ?name=Tolkien
+from rest_framework import generics, viewsets  # Ready-made views
+from rest_framework.filters import OrderingFilter, SearchFilter  # Sorting and searching
+from rest_framework.permissions import AllowAny, IsAuthenticated  # Ready-made guards
 
-class AuthorViewSet(viewsets.ModelViewSet):
-    queryset = Author.objects.all()
-    serializer_class = AuthorSerializer
-    permission_classes =  [IsAuthenticated ,IsAdminOrReadOnly]
-
-    filter_backends = [DjangoFilterBackend , SearchFilter, OrderingFilter]
-
-    filterset_fields = ['name','birth_date']  # ακριβές ταίριασμα
-
-    search_fields = ['name']  # ψάχνει κομμάτι λέξης
-
-    ordering_fields = ['birth_date']  # επιτρεπτές ταξινομήσεις
+from .models import Author, Book, Category, Loan, Member  # Our tables
+from .permissions import IsAdminOrReadOnly  # Our own guard
+from .serializers import (  # Our translators between Python and JSON
+    AuthorSerializer,  # For the authors
+    BookSerializer,  # For the books
+    CategorySerializer,  # For the categories
+    LoanSerializer,  # For the loans
+    MemberRegistrationSerializer,  # For the registration
+    MemberSerializer,  # For the members
+)  # End of the list
 
 
-
-class BookViewSet(viewsets.ModelViewSet):
-    queryset = Book.objects.all()
-    serializer_class = BookSerializer
-    permission_classes =  [IsAuthenticated ,IsAdminOrReadOnly]
-
-    filter_backends = [DjangoFilterBackend , SearchFilter, OrderingFilter] 
-
-    filterset_fields = ['title','author__name','categories__name'] # ακριβές ταίριασμα
-
-    search_fields = ['title','author__name']  # ψάχνει κομμάτι λέξης
-    # 'author' is a ForeignKey (it stores only the author's id), so we can't search text in it directly.
-    # 'author__name' (double underscore) = follow the FK into the Author table and search its 'name' field.
-   
-    ordering_fields = ['category','author','title'] # επιτρεπτές ταξινομήσεις
+class AuthorViewSet(viewsets.ModelViewSet):  # Everything about authors
+    queryset = Author.objects.order_by('name')  # All the authors, A to Z
+    serializer_class = AuthorSerializer  # The translator
+    permission_classes = [IsAuthenticated, IsAdminOrReadOnly]  # Log in to read, staff to edit
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]  # The three tools
+    filterset_fields = ['name', 'birth_date']  # Exact match
+    search_fields = ['name']  # Finds a part of a word
+    ordering_fields = ['name', 'birth_date']  # Allowed sorting
 
 
-class CategoryViewSet(viewsets.ModelViewSet):
-    queryset = Category.objects.all()
-    serializer_class = CategorySerializer
-    permission_classes =  [IsAuthenticated ,IsAdminOrReadOnly]
-
-    filter_backends = [DjangoFilterBackend , SearchFilter, OrderingFilter] 
-
-    filterset_fields = ['name']
-
-    search_fields = ['name']
-
-    ordering_fields = ['name']
-  
-
-class MemberViewSet(viewsets.ModelViewSet):
-    queryset = Member.objects.all()
-    serializer_class = MemberSerializer
-    permission_classes =  [IsAuthenticated ,IsAdminOrReadOnly]
-
-    filter_backends = [DjangoFilterBackend , SearchFilter, OrderingFilter] 
-
-    filterset_fields = ['user__username','phone']
-    
-    search_fields = ['user__username','phone']
-    
-    ordering_fields = ['user__username','phone']
+class BookViewSet(viewsets.ModelViewSet):  # Everything about books
+    queryset = Book.objects.order_by('title')  # All the books, A to Z
+    serializer_class = BookSerializer  # The translator
+    permission_classes = [IsAuthenticated, IsAdminOrReadOnly]  # Log in to read, staff to edit
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]  # The three tools
+    filterset_fields = ['title', 'author__name', 'categories__name']  # Exact match
+    search_fields = ['title', 'author__name']  # The __ goes from the book to the author's name
+    ordering_fields = ['title', 'author__name']  # Allowed sorting
 
 
+class CategoryViewSet(viewsets.ModelViewSet):  # Everything about categories
+    queryset = Category.objects.order_by('name')  # All the categories, A to Z
+    serializer_class = CategorySerializer  # The translator
+    permission_classes = [IsAuthenticated, IsAdminOrReadOnly]  # Log in to read, staff to edit
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]  # The three tools
+    filterset_fields = ['name']  # Exact match
+    search_fields = ['name']  # Finds a part of a word
+    ordering_fields = ['name']  # Allowed sorting
 
-    def get_queryset(self):
-        user = self.request.user
-        if user.is_staff:
-            return Member.objects.all()
-        return Member.objects.filter(user=user)
+
+class MemberViewSet(viewsets.ModelViewSet):  # Everything about members
+    queryset = Member.objects.all()  # The router needs this to find the name
+    serializer_class = MemberSerializer  # The translator
+    permission_classes = [IsAuthenticated, IsAdminOrReadOnly]  # Log in to read, staff to edit
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]  # The three tools
+    filterset_fields = ['user__username', 'phone']  # Exact match
+    search_fields = ['user__username', 'phone']  # Finds a part of a word
+    ordering_fields = ['user__username', 'phone']  # Allowed sorting
+
+    def get_queryset(self):  # Decide which members this user can see
+        user = self.request.user  # Who is asking
+        members = Member.objects.order_by('user__username')  # All the members, A to Z
+        if user.is_staff:  # The librarian
+            return members  # Sees everyone
+        return members.filter(user=user)  # Everyone else sees only themselves
 
 
-class LoanViewSet(viewsets.ModelViewSet):
-    queryset = Loan.objects.all()
-    serializer_class = LoanSerializer
-    permission_classes =  [IsAuthenticated ,IsAdminOrReadOnly]
+class LoanViewSet(viewsets.ModelViewSet):  # Everything about loans
+    queryset = Loan.objects.all()  # The router needs this to find the name
+    serializer_class = LoanSerializer  # The translator
+    permission_classes = [IsAuthenticated, IsAdminOrReadOnly]  # Log in to read, staff to edit
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]  # The three tools
+    filterset_fields = ['loan_date', 'return_date', 'book__title', 'is_returned']  # Exact match
+    search_fields = ['member__user__username', 'book__title']  # Search only inside text
+    ordering_fields = ['loan_date', 'return_date', 'book__title']  # Allowed sorting
 
-    filter_backends = [DjangoFilterBackend,SearchFilter,OrderingFilter]
+    def get_queryset(self):  # Decide which loans this user can see
+        user = self.request.user  # Who is asking
+        loans = Loan.objects.order_by('-loan_date')  # All the loans, newest first
+        if user.is_staff:  # The librarian
+            return loans  # Sees everything
+        return loans.filter(member__user=user)  # Everyone else sees only their own
 
-    filterset_fields = ['loan_date','return_date','book__title',"is_returned"] #extract filters, yes/no fits here
 
-    search_fields = ['member__user__username','book__title']
-
-    ordering_fields = ['loan_date','return_date','book__title']
-
-    def get_queryset(self):
-        user = self.request.user
-        if user.is_staff: 
-            return Loan.objects.all()
-        return Loan.objects.filter(member__user= user)
-
-class MemberRegistrationViewSet(generics.CreateAPIView):
-
-    serializer_class =MemberRegistrationSerializer
-
-    permission_classes = [AllowAny]
-
+class MemberRegistrationViewSet(generics.CreateAPIView):  # Only makes new members
+    serializer_class = MemberRegistrationSerializer  # The translator
+    permission_classes = [AllowAny]  # Open to everyone, a new member has no login yet

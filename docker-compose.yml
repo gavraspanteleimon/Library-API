@@ -1,38 +1,40 @@
-services :
-  db : 
-    image : postgres:17
-    container_name : library_db
-    restart : unless-stopped
-    env_file:
+services:  # Our three boxes
+  db:  # The database box
+    image: postgres:17  # Ready-made Postgres
+    container_name: library_db  # The name of the box
+    restart: unless-stopped  # Start again if it stops by itself
+    env_file:  # Read the secrets from here
       - .env
-    ports : 
-    - "5435:5432"
-    volumes : 
+    ports:  # Our PC door 5435 : box door 5432
+      - "5435:5432"
+    volumes:  # Keep the data even if the box is deleted
       - postgres_data:/var/lib/postgresql/data
-    
-  web:  # our django box
-    build: . # cook it from the dockerfile in this folder
-    container_name  : library_web
-    restart : unless-stopped 
-    env_file :
-     - .env # same secrets as before
-    environment: #these win over the .env values
-      DB_HOST : db #the name of the doorbell
-      DB_PORT : 5432  #the inside door of the database
-    depends_on:
-    - db # start the databes first
+
+  web:  # Our Django box
+    build: .  # Cook it from the dockerfile in this folder
+    container_name: library_web  # The name of the box
+    restart: unless-stopped  # Start again if it stops by itself
+    env_file:  # Same secrets as before
+      - .env
+    environment:  # These win over the .env values
+      DB_HOST: db  # The name on the doorbell of the database
+      DB_PORT: 5432  # The inside door of the database
+    volumes:  # Share this folder with our PC, so Nginx can see the CSS
+      - ./staticfiles:/app/staticfiles
+    depends_on:  # Start the database first
+      - db
 
   nginx:  # The doorman box
     image: nginx:stable-alpine  # Ready-made, no Dockerfile needed
     container_name: library_nginx  # The name of the box
     restart: unless-stopped  # Start again if it stops by itself
-    ports:  # The doors
-      - "8080:80"  # Our PC door 8080 : box door 80
+    ports:  # Our PC door 8080 : box door 80
+      - "8080:80"
     volumes:  # Show our files inside the box (ro = read only)
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro  # The doorman's instructions
       - ./staticfiles:/staticfiles:ro  # The CSS and image files
-    depends_on:  # Who starts first
-      - web  # Start Django first
+    depends_on:  # Start Django first
+      - web
 
-volumes:
+volumes:  # Storage that Docker keeps for us
   postgres_data:
