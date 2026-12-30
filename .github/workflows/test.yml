@@ -3,7 +3,7 @@ on : push # run every time we push
 
 jobs: 
   tests:
-    runs-on: ubunt-latest # borrow an empty linux computer
+    runs-on: ubuntu-latest # borrow an empty linux computer
 
     services: # extra boxes that help the job 
       db: #the database jobs 
@@ -15,10 +15,10 @@ jobs:
         ports: #computer door: box door 
           - "5432:5432"
         options: >-
-        --health-cmd pg_isready
-        --health-interval 5s
-        --health-timeout 5s
-        --health-retries 10
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     env: # this replaces our .env file
       SECRET_KEY: only-for-tests-not-a-real-key
@@ -35,4 +35,4 @@ jobs:
           python-version: "3.14" #same version as our pc
       - run: pip install -r requirements.txt #install the packages
       - run: python manage.py test # run the tests
-      
+
