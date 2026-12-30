@@ -3,3 +3,4 @@ venv/
 .git/
 logs/
 **__pycache__/
+staticfiles/

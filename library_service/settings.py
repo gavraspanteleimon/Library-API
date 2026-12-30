@@ -108,7 +108,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = 'static/' # the web address of css and images 
+STATIC_ROOT = BASE_DIR / 'staticfiles' # the one foler where we collect them all 
 
 
 # Email

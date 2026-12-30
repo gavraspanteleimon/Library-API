@@ -80,9 +80,9 @@ class LoanViewSet(viewsets.ModelViewSet):
 
     filter_backends = [DjangoFilterBackend,SearchFilter,OrderingFilter]
 
-    filterset_fields = ['loan_date','return_date','book__title']
+    filterset_fields = ['loan_date','return_date','book__title',"is_returned"] #extract filters, yes/no fits here
 
-    search_fields = ['member','is_returned','book__title']
+    search_fields = ['member__user__username','book__title']
 
     ordering_fields = ['loan_date','return_date','book__title']
 

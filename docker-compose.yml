@@ -19,10 +19,20 @@ services :
     environment: #these win over the .env values
       DB_HOST : db #the name of the doorbell
       DB_PORT : 5432  #the inside door of the database
-    ports: 
-      - "8000:8000" # our pc : the box
     depends_on:
     - db # start the databes first
 
+  nginx:  # The doorman box
+    image: nginx:stable-alpine  # Ready-made, no Dockerfile needed
+    container_name: library_nginx  # The name of the box
+    restart: unless-stopped  # Start again if it stops by itself
+    ports:  # The doors
+      - "8080:80"  # Our PC door 8080 : box door 80
+    volumes:  # Show our files inside the box (ro = read only)
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro  # The doorman's instructions
+      - ./staticfiles:/staticfiles:ro  # The CSS and image files
+    depends_on:  # Who starts first
+      - web  # Start Django first
+
 volumes:
-  postgres_data:  
+  postgres_data:
