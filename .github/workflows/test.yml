@@ -1,0 +1,38 @@
+name : Tests # the name we see on github
+on : push # run every time we push
+
+jobs: 
+  tests:
+    runs-on: ubunt-latest # borrow an empty linux computer
+
+    services: # extra boxes that help the job 
+      db: #the database jobs 
+        image: postgres:17 # same postgres as in our compose
+        env: #fake values, used only here
+          POSTGRES_DB: ci_db # db name
+          POSTGRES_USER: ci_user # db user
+          POSTGRES_PASSWORD: ci_password #db pass
+        ports: #computer door: box door 
+          - "5432:5432"
+        options: >-
+        --health-cmd pg_isready
+        --health-interval 5s
+        --health-timeout 5s
+        --health-retries 10
+
+    env: # this replaces our .env file
+      SECRET_KEY: only-for-tests-not-a-real-key
+      POSTGRES_DB: ci_db 
+      POSTGRES_USER: ci_user  
+      POSTGRES_PASSWORD: ci_password  
+      DB_HOST: localhost 
+      DB_PORT: 5432
+
+    steps: #what to do , in order
+      - uses: actions/checkout@v7 #download our code
+      - uses: actions/setup-python@v7 #install python 
+        with: #setting for python
+          python-version: "3.14" #same version as our pc
+      - run: pip install -r requirements.txt #install the packages
+      - run: python manage.py test # run the tests
+      
