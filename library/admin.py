@@ -24,4 +24,4 @@ class MemberAdmin(admin.ModelAdmin):
 @admin.register(Loan)
 class LoanAdmin(admin.ModelAdmin):
     list_display = [ 'book__title', 'member__user__username' , 'is_returned' , 'loan_date' , 'return_date' ]
-    search_fields = [ 'book__title' , 'member__user_username' , 'is_returned']
+    search_fields = [ 'book__title' , 'member__user__username']
